@@ -140,6 +140,8 @@ A change in the sidera repository, after the API (its PRs 200, 201 and 202) and 
 
 `allOf` and `oneOf`; markup in descriptions; forms and uploads; more than one kind of sign-in; a search field, once an API is long enough to need one.
 
+A GitHub Action, in this repository: it takes the program from a release, checks its checksum, and runs `page check` or `page generate`, for projects that are not in Go. On a site such as GitHub Pages the page is documentation only, because it sends requests to nobody but the server that it came from.
+
 ## 12. Decided with the approval
 
 1. No HTMX: `<details>` and one small script.
