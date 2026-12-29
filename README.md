@@ -9,19 +9,20 @@ A page to read and try an HTTP API, made from its OpenAPI file when you build yo
 var ui embed.FS
 ```
 
-The [guide](docs/guide.adoc) takes you through it step by step, in a Go project and in any other. Each release after 0.2.0 has it as a PDF.
+The [guide](docs/guide.adoc) takes you through it step by step, in a Go project and in any other. Each release has it as a PDF.
 
 Every operation opens to its parameters, a form, and its answers with their schemas. *Send* calls the API and shows the status, the time, the headers and the body, or the events of a stream as they come, with the same request as a `curl` command.
 
 ## Status
 
-Version 0.2.0. Before 1.0 a minor version can change the commands, the package `page` and the page itself.
+Version 0.3.0. Before 1.0 a minor version can change the commands, the package `page` and the page itself.
 
-New in 0.2.0:
+New in 0.3.0:
 
-- Each method has a colour, as in Swagger UI, and answers are on a dark ground.
+- A [guide](docs/guide.adoc), also as a PDF in the release: openapi-ui in a Go project, and for an API in any other language.
+- Fixed: an API with one server and no token had an empty box under its description.
 
-Before upgrading: run `go generate` again after the update, because the page is another one. A style sheet of your own in place of `openapi-ui.css` needs the new classes: the method is now a class of the operation, and no longer of its badge.
+Before upgrading: run `go generate` again after the update, because the style sheet is another one. A style sheet of your own in place of `openapi-ui.css` goes on working.
 
 Known limits: `allOf`, `oneOf`, `anyOf`, forms and uploads, OAuth 2.0 and OpenID Connect are not supported yet, and descriptions are shown as plain text, without their markup.
 
