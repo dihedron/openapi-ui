@@ -13,12 +13,13 @@ Every operation opens to its parameters, a form, and its answers with their sche
 
 ## Status
 
-Version 0.1.0, the first release. Before 1.0 a minor version can change the commands, the package `page` and the page itself.
+Version 0.2.0. Before 1.0 a minor version can change the commands, the package `page` and the page itself.
 
-New in 0.1.0:
+New in 0.2.0:
 
-- `openapi-ui page generate` makes the page from an OpenAPI 3.1 file, and `page check` says in CI whether it is up to date.
-- The package `page` does the same for a Go program or its tests.
+- Each method has a colour, as in Swagger UI, and answers are on a dark ground.
+
+Before upgrading: run `go generate` again after the update, because the page is another one. A style sheet of your own in place of `openapi-ui.css` needs the new classes: the method is now a class of the operation, and no longer of its badge.
 
 Known limits: `allOf`, `oneOf`, `anyOf`, forms and uploads, OAuth 2.0 and OpenID Connect are not supported yet, and descriptions are shown as plain text, without their markup.
 

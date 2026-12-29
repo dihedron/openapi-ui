@@ -37,8 +37,8 @@ on two lines.</p>
 <section>
 <h2>books</h2>
 <p class="text">What can be read</p>
-<details class="operation" id="listBooks">
-<summary><span class="method GET">GET</span> <code class="path">/books</code> <span class="summary">The books</span></summary>
+<details class="operation GET" id="listBooks">
+<summary><span class="method">GET</span> <code class="path">/books</code> <span class="summary">The books</span></summary>
 <div class="inside">
 <p class="text">For both methods</p>
 
@@ -80,7 +80,7 @@ on two lines.</p>
 <section class="result" aria-label="Answer to GET /books" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>200</code> Some books</summary>
+<summary><code class="code2">200</code> Some books</summary>
 <div class="nested">
 <dl>
 <dt><code>X-Left</code> <span class="fact">header</span></dt>
@@ -106,7 +106,7 @@ on two lines.</p>
 </div>
 </details>
 <details>
-<summary><code>4XX</code> A mistake in the request</summary>
+<summary><code class="code4">4XX</code> A mistake in the request</summary>
 <div class="nested">
 <p class="type"><code>application/problem&#43;json</code></p>
 <p class="type"><a href="#schema/Book%2fproperties%2fnote">Book/properties/note</a></p>
@@ -118,7 +118,7 @@ on two lines.</p>
 </div>
 </details>
 <details>
-<summary><code>default</code> What went wrong</summary>
+<summary><code class="coded">default</code> What went wrong</summary>
 <div class="nested">
 <p class="type"><code>application/problem&#43;json</code></p>
 <p class="type"><a href="#schema/Book%2fproperties%2fnote">Book/properties/note</a></p>
@@ -131,8 +131,8 @@ on two lines.</p>
 </details>
 </div>
 </details>
-<details class="operation" id="addBook">
-<summary><span class="method POST">POST</span> <code class="path">/books</code> <span class="summary"></span> <span class="fact old">deprecated</span></summary>
+<details class="operation POST" id="addBook">
+<summary><span class="method">POST</span> <code class="path">/books</code> <span class="summary"></span> <span class="fact old">deprecated</span></summary>
 <div class="inside">
 <p class="text">For both methods</p>
 
@@ -224,7 +224,7 @@ on two lines.</p>
 <section class="result" aria-label="Answer to POST /books" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>201</code> It is there</summary>
+<summary><code class="code2">201</code> It is there</summary>
 <div class="nested">
 <p class="type"><code>application/json</code></p>
 <p class="type"><a href="#schema/Book">Book</a></p>
@@ -289,8 +289,8 @@ on two lines.</p>
 </details>
 </section>
 <section>
-<details class="operation" id="put/books/{id}/pages/{page}">
-<summary><span class="method PUT">PUT</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
+<details class="operation PUT" id="put/books/{id}/pages/{page}">
+<summary><span class="method">PUT</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
 <div class="inside">
 
 <form data-method="PUT" data-path="/books/{id}/pages/{page}" data-schemes="">
@@ -321,15 +321,15 @@ on two lines.</p>
 <section class="result" aria-label="Answer to PUT /books/{id}/pages/{page}" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>204</code> Done</summary>
+<summary><code class="code2">204</code> Done</summary>
 <div class="nested">
 <p class="type">No content</p>
 </div>
 </details>
 </div>
 </details>
-<details class="operation" id="delete/books/{id}/pages/{page}">
-<summary><span class="method DELETE">DELETE</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
+<details class="operation DELETE" id="delete/books/{id}/pages/{page}">
+<summary><span class="method">DELETE</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
 <div class="inside">
 
 <form data-method="DELETE" data-path="/books/{id}/pages/{page}" data-schemes="">
@@ -351,15 +351,15 @@ on two lines.</p>
 <section class="result" aria-label="Answer to DELETE /books/{id}/pages/{page}" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>204</code> Gone</summary>
+<summary><code class="code2">204</code> Gone</summary>
 <div class="nested">
 <p class="type">No content</p>
 </div>
 </details>
 </div>
 </details>
-<details class="operation" id="head/books/{id}/pages/{page}">
-<summary><span class="method HEAD">HEAD</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
+<details class="operation HEAD" id="head/books/{id}/pages/{page}">
+<summary><span class="method">HEAD</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
 <div class="inside">
 
 <form data-method="HEAD" data-path="/books/{id}/pages/{page}" data-schemes="">
@@ -381,15 +381,15 @@ on two lines.</p>
 <section class="result" aria-label="Answer to HEAD /books/{id}/pages/{page}" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>200</code> It is there</summary>
+<summary><code class="code2">200</code> It is there</summary>
 <div class="nested">
 <p class="type">No content</p>
 </div>
 </details>
 </div>
 </details>
-<details class="operation" id="options/books/{id}/pages/{page}">
-<summary><span class="method OPTIONS">OPTIONS</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
+<details class="operation OPTIONS" id="options/books/{id}/pages/{page}">
+<summary><span class="method">OPTIONS</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
 <div class="inside">
 
 <form data-method="OPTIONS" data-path="/books/{id}/pages/{page}" data-schemes="">
@@ -411,15 +411,15 @@ on two lines.</p>
 <section class="result" aria-label="Answer to OPTIONS /books/{id}/pages/{page}" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>200</code> What can be done</summary>
+<summary><code class="code2">200</code> What can be done</summary>
 <div class="nested">
 <p class="type">No content</p>
 </div>
 </details>
 </div>
 </details>
-<details class="operation" id="patch/books/{id}/pages/{page}">
-<summary><span class="method PATCH">PATCH</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
+<details class="operation PATCH" id="patch/books/{id}/pages/{page}">
+<summary><span class="method">PATCH</span> <code class="path">/books/{id}/pages/{page}</code> <span class="summary"></span></summary>
 <div class="inside">
 
 <form data-method="PATCH" data-path="/books/{id}/pages/{page}" data-schemes="">
@@ -441,7 +441,7 @@ on two lines.</p>
 <section class="result" aria-label="Answer to PATCH /books/{id}/pages/{page}" hidden></section>
 <h4>Answers</h4>
 <details>
-<summary><code>204</code> Done</summary>
+<summary><code class="code2">204</code> Done</summary>
 <div class="nested">
 <p class="type">No content</p>
 </div>

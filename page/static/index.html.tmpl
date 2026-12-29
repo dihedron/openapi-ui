@@ -37,8 +37,8 @@
 {{template "text" .Description}}{{if not .Description}}{{template "text" $s.Description}}{{end}}</div>
 {{end}}
 
-{{- define "operation"}}<details class="operation" id="{{.ID}}">
-<summary><span class="method {{.Method}}">{{.Method}}</span> <code class="path">{{.Path}}</code> <span class="summary">{{.Summary}}</span>{{if .Deprecated}} <span class="fact old">deprecated</span>{{end}}</summary>
+{{- define "operation"}}<details class="operation {{.Method}}" id="{{.ID}}">
+<summary><span class="method">{{.Method}}</span> <code class="path">{{.Path}}</code> <span class="summary">{{.Summary}}</span>{{if .Deprecated}} <span class="fact old">deprecated</span>{{end}}</summary>
 <div class="inside">
 {{template "text" .Description}}
 <form data-method="{{.Method}}" data-path="{{.Path}}" data-schemes="{{range $i, $s := .Schemes}}{{if $i}} {{end}}{{$s.Variable}}{{end}}">
@@ -69,7 +69,7 @@
 <section class="result" aria-label="Answer to {{.Method}} {{.Path}}" hidden></section>
 <h4>Answers</h4>
 {{range .Responses}}<details>
-<summary><code>{{.Status}}</code> {{.Description}}</summary>
+<summary><code class="code{{slice .Status 0 1}}">{{.Status}}</code> {{.Description}}</summary>
 <div class="nested">
 {{if .Headers}}<dl>
 {{range .Headers}}<dt><code>{{.Name}}</code> <span class="fact">header</span></dt>
