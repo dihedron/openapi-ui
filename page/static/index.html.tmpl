@@ -1,0 +1,131 @@
+{{- define "text"}}{{range text .}}<p class="text">{{.}}</p>
+{{end}}{{end}}
+
+{{- define "facts"}}{{range facts .}}, {{.}}{{end}}{{if .Deprecated}}, <span class="old">deprecated</span>{{end}}{{end}}
+
+{{- /* what a schema says itself; the schemas that it names are links */ -}}
+{{define "body"}}<p class="type"><span class="kind">{{types .}}</span>{{with .Title}} <span>{{.}}</span>{{end}}{{template "facts" .}}</p>
+{{template "text" .Description}}
+{{- if .Properties}}<dl>
+{{range .Properties}}<dt><code>{{.Name}}</code>{{if .Required}} <span class="fact">required</span>{{end}}</dt>
+<dd>{{template "schema" .Schema}}</dd>
+{{end}}</dl>
+{{end}}
+{{- with .Additional}}{{if .Never}}<p class="type">No other properties</p>
+{{else}}<p class="type">Other properties:</p>
+<div class="nested">{{template "schema" .}}</div>
+{{end}}{{end}}
+{{- with .Items}}<p class="type">Each item:</p>
+<div class="nested">{{template "schema" .}}</div>
+{{end}}{{end}}
+
+{{- define "schema"}}{{if .Ref}}<p class="type"><a href="#schema/{{.Ref.Name}}">{{.Ref.Name}}</a></p>
+{{template "text" .Description}}{{else}}{{template "body" .}}{{end}}{{end}}
+
+{{- /* at the top of an answer or a body, the schema that is named is there in full */ -}}
+{{define "whole"}}{{if .Ref}}<p class="type"><a href="#schema/{{.Ref.Name}}">{{.Ref.Name}}</a></p>
+{{template "text" .Description}}{{with .Target}}{{template "body" .}}{{end}}{{else}}{{template "body" .}}{{end}}{{end}}
+
+{{- define "field"}}{{$s := .Schema.Target}}{{$k := .Kind}}<div class="field">
+<label><span class="name"><code>{{.Name}}</code>{{if .Required}} <span class="fact">required</span>{{end}}{{if .Deprecated}} <span class="fact old">deprecated</span>{{end}}</span>
+{{if or $s.Enum (eq $k "boolean")}}<select data-in="{{.In}}" data-name="{{.Name}}"{{if .Required}} required{{end}}><option value=""></option>
+{{- if $s.Enum}}{{range $s.Enum}}<option value="{{plain .}}">{{plain .}}</option>{{end}}{{else}}<option>true</option><option>false</option>{{end}}</select>
+{{- else if eq $k "string"}}<input type="text" data-in="{{.In}}" data-name="{{.Name}}" autocomplete="off" spellcheck="false"{{if .Required}} required{{end}}{{with index $s.Limits "minLength"}} minlength="{{.}}"{{end}}{{with index $s.Limits "maxLength"}} maxlength="{{.}}"{{end}}>
+{{- else}}<input type="number" data-in="{{.In}}" data-name="{{.Name}}" autocomplete="off" step="{{if eq $k "integer"}}1{{else}}any{{end}}"{{if .Required}} required{{end}}{{with index $s.Limits "minimum"}} min="{{.}}"{{end}}{{with index $s.Limits "maximum"}} max="{{.}}"{{end}}>
+{{- end}}</label>
+<p class="type">in the {{.In}}, {{types $s}}{{template "facts" $s}}{{with .Example}}, such as {{plain .}}{{end}}</p>
+{{template "text" .Description}}{{if not .Description}}{{template "text" $s.Description}}{{end}}</div>
+{{end}}
+
+{{- define "operation"}}<details class="operation" id="{{.ID}}">
+<summary><span class="method {{.Method}}">{{.Method}}</span> <code class="path">{{.Path}}</code> <span class="summary">{{.Summary}}</span>{{if .Deprecated}} <span class="fact old">deprecated</span>{{end}}</summary>
+<div class="inside">
+{{template "text" .Description}}
+<form data-method="{{.Method}}" data-path="{{.Path}}" data-schemes="{{range $i, $s := .Schemes}}{{if $i}} {{end}}{{$s.Variable}}{{end}}">
+<fieldset disabled>
+<legend>Request</legend>
+{{range .Parameters}}{{template "field" .}}{{end}}
+{{- with .Body}}<div class="field">
+<label><span class="name">Body{{if .Required}} <span class="fact">required</span>{{end}}</span>
+<textarea data-in="body" rows="8" spellcheck="false" autocomplete="off"{{if .Required}} required{{end}}>
+{{indent .Example}}</textarea></label>
+<p class="type">application/json</p>
+{{template "text" .Description}}
+{{- with .Schema}}<details><summary>What the body holds</summary>
+<div class="nested">{{template "whole" .}}</div>
+</details>
+{{end}}</div>
+{{end}}
+{{- $accept := accept .}}{{if gt (len $accept) 1}}<div class="field">
+<label><span class="name">Answer as</span>
+<select data-in="accept">{{range $accept}}<option value="{{.}}">{{.}}</option>{{end}}</select></label>
+</div>
+{{else}}{{range $accept}}<input type="hidden" data-in="accept" value="{{.}}">
+{{end}}{{end -}}
+{{if not (or .Parameters .Body)}}<p class="type">No parameters</p>
+{{end}}<p class="buttons"><button type="submit" hidden>Send</button> <button type="button" class="stop" hidden>Stop</button></p>
+</fieldset>
+</form>
+<section class="result" aria-label="Answer to {{.Method}} {{.Path}}" hidden></section>
+<h4>Answers</h4>
+{{range .Responses}}<details>
+<summary><code>{{.Status}}</code> {{.Description}}</summary>
+<div class="nested">
+{{if .Headers}}<dl>
+{{range .Headers}}<dt><code>{{.Name}}</code> <span class="fact">header</span></dt>
+<dd>{{template "text" .Description}}{{with .Schema}}{{template "schema" .}}{{end}}</dd>
+{{end}}</dl>
+{{end}}
+{{- range .Contents}}<p class="type"><code>{{.Type}}</code></p>
+{{with .Schema}}{{template "whole" .}}{{end}}
+{{- with .Example}}<pre>{{indent .}}</pre>
+{{end}}{{else}}<p class="type">No content</p>
+{{end}}</div>
+</details>
+{{end}}</div>
+</details>
+{{end -}}
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{.Title}} {{.Version}}</title>
+<link rel="stylesheet" href="openapi-ui.css">
+<script src="openapi-ui.js" defer></script>
+</head>
+<body>
+<header>
+<h1>{{.Title}} <span class="version">{{.Version}}</span></h1>
+{{template "text" .Summary}}{{template "text" .Description}}
+{{- with .License}}<p class="type">License: {{.}}</p>
+{{end}}{{with .Contact}}<p class="type">Contact: {{.}}</p>
+{{end}}{{with .Terms}}<p class="type">Terms: {{.}}</p>
+{{end}}<noscript><p class="text">To send requests from this page, turn on JavaScript.</p></noscript>
+</header>
+<section id="openapi-ui/setup" class="setup" aria-label="For all requests" hidden>
+{{if gt (len .Servers) 1}}<div class="field"><label><span class="name">Server</span>
+<select data-in="server">{{range .Servers}}<option value="{{.URL}}">{{.URL}}{{with .Description}} ({{.}}){{end}}</option>{{end}}</select></label></div>
+{{else}}{{range .Servers}}<input type="hidden" data-in="server" value="{{.URL}}">
+{{end}}{{end}}
+{{- range .Schemes}}<div class="field"><label><span class="name">{{.Name}}</span>
+<input type="password" data-variable="{{.Variable}}" data-header="{{.Header}}" data-prefix="{{.Prefix}}" autocomplete="off" spellcheck="false"></label>
+<p class="type">{{if .Prefix}}a bearer token{{else}}in the header <code>{{.Header}}</code>{{end}}; this page forgets it when you leave or load it again</p>
+{{template "text" .Description}}</div>
+{{end}}</section>
+<main>
+{{range .Groups}}<section>
+{{with .Name}}<h2>{{.}}</h2>
+{{end}}{{template "text" .Description}}{{range .Operations}}{{template "operation" .}}{{end}}</section>
+{{end}}
+{{- if .Schemas}}<section>
+<h2>Schemas</h2>
+{{range .Schemas}}<details id="schema/{{.Name}}">
+<summary><code>{{.Name}}</code></summary>
+<div class="nested">{{template "schema" .}}</div>
+</details>
+{{end}}</section>
+{{end}}</main>
+</body>
+</html>

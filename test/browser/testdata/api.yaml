@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info: {title: Test, version: "1"}
+security: [{token: []}]
+paths:
+  /echo/{id}:
+    post:
+      operationId: echo
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: count, in: query, schema: {type: integer, minimum: 1, maximum: 5}}
+        - {name: kind, in: query, schema: {type: string, enum: [new, "a & b"]}}
+        - {name: sure, in: query, schema: {type: boolean}}
+        - {name: X-Note, in: header, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name], properties: {name: {type: string, examples: [it's]}}}
+      responses:
+        "200": {description: What came, content: {application/json: {}}}
+  /large: {get: {operationId: large, responses: {"200": {description: Two MiB, content: {text/plain: {}}}}}}
+  /hostile: {get: {operationId: hostile, responses: {"200": {description: HTML, content: {text/html: {}}}}}}
+  /redirect: {get: {operationId: redirect, responses: {"200": {description: Never}}}}
+  /cut: {get: {operationId: cut, responses: {"200": {description: Never whole}}}}
+  /empty: {delete: {operationId: empty, responses: {"204": {description: Nothing}}}}
+  /events:
+    get:
+      operationId: events
+      responses:
+        "200": {description: Events, content: {application/json: {}, text/event-stream: {}}}
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer}
