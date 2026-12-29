@@ -13,7 +13,12 @@ Every operation opens to its parameters, a form, and its answers with their sche
 
 ## Status
 
-In development: there is no release yet.
+Version 0.1.0, the first release. Before 1.0 a minor version can change the commands, the package `page` and the page itself.
+
+New in 0.1.0:
+
+- `openapi-ui page generate` makes the page from an OpenAPI 3.1 file, and `page check` says in CI whether it is up to date.
+- The package `page` does the same for a Go program or its tests.
 
 Known limits: `allOf`, `oneOf`, `anyOf`, forms and uploads, OAuth 2.0 and OpenID Connect are not supported yet, and descriptions are shown as plain text, without their markup.
 
@@ -25,10 +30,10 @@ In a Go project, pin the tool in `go.mod`, so that everybody makes the page with
 go get -tool github.com/dihedron/openapi-ui/cmd/openapi-ui
 ```
 
-Releases will also have binaries for Linux, macOS and Windows. Their `checksums.txt` is signed with the key in `packaging/signing-key.asc`:
+The [releases](https://github.com/dihedron/openapi-ui/releases) have binaries for Linux, macOS and Windows. Their `checksums.txt` is signed with the key in [packaging/signing-key.asc](packaging/signing-key.asc), whose fingerprint is `FA71 0C42 967D 8FD0 ADBE CF00 4742 B2C5 760F F5D6`:
 
 ```bash
-gpg --import signing-key.asc
+gpg --import packaging/signing-key.asc
 gpg --verify checksums.txt.asc checksums.txt
 sha256sum --check --ignore-missing checksums.txt
 ```
