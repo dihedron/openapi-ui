@@ -1,6 +1,6 @@
 # openapi-ui: a page to read and try an API, from its OpenAPI file
 
-Status: **proposed** on 2026-12-29.
+Status: **approved** on 2026-12-29, with the four points of section 12.
 
 ## 1. Purpose
 
@@ -140,7 +140,7 @@ A change in the sidera repository, after the API (its PRs 200, 201 and 202) and 
 
 `allOf` and `oneOf`; markup in descriptions; forms and uploads; more than one kind of sign-in; a search field, once an API is long enough to need one.
 
-## 12. To decide with the approval
+## 12. Decided with the approval
 
 1. No HTMX: `<details>` and one small script.
 2. MIT, and no condition on the files that it makes.
