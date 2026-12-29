@@ -8,3 +8,5 @@ require (
 )
 
 require golang.org/x/sys v0.51.0 // indirect
+
+tool github.com/dihedron/openapi-ui/cmd/openapi-ui

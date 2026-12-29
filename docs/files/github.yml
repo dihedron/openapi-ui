@@ -1,0 +1,27 @@
+# .github/workflows/api-page.yml
+name: API page
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: 0.2.0
+      SHA256: bd8b1bedb1479d05f2f2cc98b8b341a75da12ec2337e1084de2777c62bc2fa8f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install openapi-ui
+        run: |
+          releases=https://github.com/dihedron/openapi-ui/releases/download
+          file=openapi-ui_${VERSION}_Linux_x86_64.tar.gz
+          curl -fsSL -o "$RUNNER_TEMP/$file" "$releases/v$VERSION/$file"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" openapi-ui
+      - name: The page is the one of the OpenAPI file
+        run: |
+          "$RUNNER_TEMP/openapi-ui" page check \
+            --output public/api-ui openapi.yaml

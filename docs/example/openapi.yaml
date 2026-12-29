@@ -1,0 +1,41 @@
+openapi: 3.1.0
+info:
+  title: Notes
+  version: "1.0"
+  description: Short notes, kept until the program ends.
+servers:
+  - url: /api
+paths:
+  /notes:
+    get:
+      operationId: listNotes
+      summary: All notes
+      responses:
+        "200":
+          description: The notes, the oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Note"}
+    post:
+      operationId: addNote
+      summary: Add a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Note"}
+      responses:
+        "201": {description: It was added}
+        "400": {description: It is not a note}
+components:
+  schemas:
+    Note:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          examples: [Water the plants]

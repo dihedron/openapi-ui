@@ -1,0 +1,260 @@
+= The openapi-ui Guide
+Andrea Funtò
+:doctype: book
+:lang: en
+:toc:
+:toclevels: 1
+:imagesdir: images
+:title-page:
+:source-highlighter: rouge
+:description: How to give an HTTP API a page on which people read it and try it
+
+[preface]
+== About this guide
+
+It describes openapi-ui version {revnumber}, built on {revdate}: https://github.com/dihedron/openapi-ui[].
+
+openapi-ui makes a page from the OpenAPI file of an HTTP API. People read the API on it and call it, as with Swagger UI. The page is three static files, finished when they are made: there is no service to run and no framework to load.
+
+* If your program is in Go, read <<In a Go project>>. The program holds the page and serves it.
+* If it is in another language, read <<In any other project>>. A command makes the page, and whatever serves your API serves it.
+
+Both need an OpenAPI 3.1 file, which <<The OpenAPI file>> is about.
+
+Copyright © 2026 Andrea Funtò. openapi-ui is under the MIT license, which puts no condition on the files that it makes.
+
+== The OpenAPI file
+
+openapi-ui reads one file, in YAML or JSON, of OpenAPI 3.1. This one describes the API of the examples: a list of notes, and a way to add one.
+
+.openapi.yaml
+[source,yaml]
+----
+include::example/openapi.yaml[]
+----
+
+Each operation has an `operationId`. It becomes the address of the operation on the page, such as `#listNotes`, which you can send to somebody.
+
+.The page of this file, after a press of Send
+image::page.png[The page of the example. The operation GET /notes is open and shows the answer of the server with its status.,width=100%]
+
+=== One server for the page and the API
+
+The page sends its requests only to the server that it came from. So `servers` can hold only a path, such as `/api`, and a full address is an error. The token that somebody types into the page then never goes to another server.
+
+If your API and your pages are on two servers, put a proxy in front of both, as in <<Serve the page>>.
+
+=== What the tool refuses
+
+What openapi-ui does not know is an error with the file and the line, and never left out in silence. These are common:
+
+[cols="2,3"]
+|===
+| Message | What to do
+
+| `OpenAPI "3.0.3" is not supported`
+| Convert the file to 3.1. Often it is enough to change the version, to write `type: [string, "null"]` in place of `nullable: true`, and `examples: [x]` in place of `example: x` in schemas.
+
+| `version is not text: put it in quotes`
+| YAML reads `1.0` as a number. Write `version: "1.0"`.
+
+| `only a path on the server of the page is`
+| Write `url: /api` in place of `url: \https://example.org/api`.
+
+| `"oneOf" is not supported`
+| `allOf`, `oneOf` and `anyOf` are not supported yet. Write the schema out. Some frameworks that make the OpenAPI file from code use `anyOf` for values that may be null: write a list of types there.
+|===
+
+Names that begin with `x-` are left out. The https://github.com/dihedron/openapi-ui#what-it-reads[README] lists everything that is supported.
+
+=== The token
+
+If the API needs a token, say so in the file, and the page has a field for it:
+
+[source,yaml]
+----
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+----
+
+A key in a header (`type: apiKey`, `in: header`) works as well. The page keeps the token in that field only, and forgets it when you leave the page. It sends no cookies: the session of somebody who has signed in to your site does not count.
+
+== In a Go project
+
+The page is made by `go generate`, committed with the code, and embedded in the program. The files of this chapter are a program that works, in https://github.com/dihedron/openapi-ui/tree/main/docs/example[docs/example].
+
+=== Pin the tool
+
+This needs Go 1.27.5 or newer. In the directory of your module:
+
+[source,sh]
+----
+go get -tool github.com/dihedron/openapi-ui/cmd/openapi-ui@latest
+----
+
+The version is now in `go.mod`, so that everybody who works on the project makes the same page.
+
+=== Make, embed and serve
+
+Put this file, `ui.go`, next to `openapi.yaml`:
+
+[source,go]
+----
+include::example/ui.go[]
+----
+
+Then make the page:
+
+[source,sh]
+----
+go generate ./...
+----
+
+It writes `index.html`, `openapi-ui.js` and `openapi-ui.css` to `ui`. Commit them. The same OpenAPI file always gives the same bytes, so a change of the API shows in the review.
+
+=== Add it to your routes
+
+[source,go]
+----
+include::example/main.go[tag=routes]
+----
+
+Start the program and open `/api-ui/`. The `/` at the end belongs to the address, because the page finds its two other files next to it. The path itself is up to you.
+
+The page describes your whole API. If not everybody may know it, put your own check of who is asking around `apiUI()`.
+
+=== Keep it up to date
+
+Somebody will change `openapi.yaml` and forget `go generate`. This test finds out:
+
+.ui_test.go
+[source,go]
+----
+include::example/ui_test.go[]
+----
+
+Run `go mod tidy` after you add it. If you prefer a step in CI to a test, this does the same:
+
+[source,sh]
+----
+go tool openapi-ui page check --output ui openapi.yaml
+----
+
+If Git changes the ends of lines on Windows, the test fails there, while `page check` does not mind. This line in `.gitattributes` keeps the files as they are, with the path of your own directory:
+
+----
+ui/* text eol=lf linguist-generated
+----
+
+=== Update
+
+[source,sh]
+----
+go get -tool github.com/dihedron/openapi-ui/cmd/openapi-ui@latest
+go generate ./...
+----
+
+Read the notes of the release first: until 1.0, a minor version can change the page and the commands.
+
+== In any other project
+
+You need the program `openapi-ui`, the OpenAPI file, and a place from which your server serves static files.
+
+=== Install the program
+
+Take the archive for your system from the https://github.com/dihedron/openapi-ui/releases[releases]: Linux, macOS and Windows, each for x86_64 and arm64. It holds one program without dependencies. Take `checksums.txt` and `checksums.txt.asc` as well, and check the download:
+
+[source,sh]
+----
+repo=https://raw.githubusercontent.com/dihedron/openapi-ui/main
+curl -fsSLO $repo/packaging/signing-key.asc
+gpg --import signing-key.asc
+gpg --verify checksums.txt.asc checksums.txt
+sha256sum --check --ignore-missing checksums.txt
+----
+
+`gpg` must name the key `FA71 0C42 967D 8FD0 ADBE CF00 4742 B2C5 760F F5D6`.
+
+=== Make the page
+
+[source,sh]
+----
+openapi-ui page generate --output public/api-ui openapi.yaml
+----
+
+It writes `index.html`, `openapi-ui.js` and `openapi-ui.css` to `public/api-ui`. Run it again after each change of the OpenAPI file: it replaces files that it made, and refuses to replace others.
+
+You can commit the three files, or make them in the build of your project. If you commit them, <<Check it in CI>>.
+
+=== Serve the page
+
+Any server of static files will do, if the API is on the same host and port. This is nginx in front of an API on port 3000:
+
+.nginx.conf, inside http
+[source,nginx]
+----
+include::files/nginx.conf[]
+----
+
+With a framework such as Express, Django or Spring, put the three files where it has its static files, and send the two headers with them:
+
+* `Content-Security-Policy` lets the page load its own files, call its own server, and nothing else. `frame-ancestors 'none'` keeps other sites from showing the page in a frame to have somebody click on it.
+* `X-Content-Type-Options: nosniff` keeps the browser from guessing types.
+
+Without the headers the page works too, but these protections are missing.
+
+On a site that serves files only, such as GitHub Pages, the page is documentation: it can be read, but _Send_ has no API to reach.
+
+=== Check it in CI
+
+`page check` writes nothing, and fails if the page is not the one of the OpenAPI file. On GitHub:
+
+[source,yaml]
+----
+include::files/github.yml[]
+----
+
+On GitLab:
+
+[source,yaml]
+----
+include::files/gitlab.yml[]
+----
+
+Both take one version and check its SHA-256, so that nobody can change the program that your pipeline runs. For a newer version, change both values: the new one is in `checksums.txt` of the release.
+
+== Change the look
+
+The page follows the light or dark setting of the system. Its colours are variables at the top of `openapi-ui.css`. Do not edit that file, which the next run replaces. Copy it, change the copy, and serve that in its place.
+
+In Go, a route for one file wins over the route of the directory:
+
+[source,go]
+----
+func css(w http.ResponseWriter, r *http.Request) {
+	http.ServeFileFS(w, r, own, "own.css")
+}
+
+mux.HandleFunc("GET /api-ui/openapi-ui.css", css)
+----
+
+Here `own` is an `embed.FS` that holds your `own.css`. Compare your copy with the new file after each update.
+
+== The commands
+
+[cols="3,4"]
+|===
+| Command | What it does
+
+| `openapi-ui page generate FILE`
+| Writes the three files. `--output DIR` (`-o`) says where; without it, to `openapi-ui`.
+
+| `openapi-ui page check FILE`
+| Writes nothing, and fails if one of the three files is not what `generate` would write. It takes the same option.
+
+| `openapi-ui version`
+| Prints the version; with `-v` the build as well, and with `-u` whether there is a newer release.
+|===
