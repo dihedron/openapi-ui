@@ -9,6 +9,8 @@ A page to read and try an HTTP API, made from its OpenAPI file when you build yo
 var ui embed.FS
 ```
 
+The [guide](docs/guide.adoc) takes you through it step by step, in a Go project and in any other. Each release after 0.2.0 has it as a PDF.
+
 Every operation opens to its parameters, a form, and its answers with their schemas. *Send* calls the API and shows the status, the time, the headers and the body, or the events of a stream as they come, with the same request as a `curl` command.
 
 ## Status

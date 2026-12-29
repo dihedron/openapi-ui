@@ -5,6 +5,7 @@
 * **Run Specific Test:** `go test -v ./internal/openapi -run TestRefused`
 * **Browser:** `make browser` tries the page in a headless Chrome (`test/browser`, a module of its own). Run it after any change in `page/static`
 * **Golden page:** `make golden` makes `page/testdata/everything.html` again after a change of the page; read the difference before you commit it
+* **Guide:** `make docs` builds the PDF into `build/docs`
 * **Lint:** `make lint` (gofmt, go vet, golangci-lint with gosec); every build runs it first
 * **Build Binary:** `make` (goreleaser, single target, into `dist/`)
 * **Release:** `make release-[major|minor|patch]` depending on whether we are increasing the major, minor or revision level in semantic versioning (e.g. v1.2.3); the tag push runs the Release workflow
@@ -23,7 +24,7 @@
 9. **Fuzzy Testing and Benchmarking:** Propose fuzzy testing and benchmarking when reasonable; parsers of untrusted input (here: the OpenAPI file) always get a fuzz target. `make fuzz` runs them all.
 10. **Lab Testing:** Whenever applicable, propose to set up a lab environment to cover complex integration scenarios; don't shy away from proposing more coverage scenarios, including lengthy stress tests and chaos monkey to check for correctness under random conditions (e.g. race conditions, malfunctions), whenever reasonable. For this project the lab is a real browser with the content security policy of the README (`make browser`).
 11. **Up-to-date Documentation:** Always keep documentation up to date and aligned with the code and the product behaviour.
-12. **Publish Documentation:** The README is the manual of this project: it documents every command, what the reader knows and refuses, and how a program serves the page. It is in every archive of a release.
+12. **Publish Documentation:** The README is the reference of this project: it documents every command, what the reader knows and refuses, and how a program serves the page. It is in every archive of a release. The openapi-ui Guide (`docs/guide.adoc`) takes a new user through it, in a Go project and in any other: it is AsciiDoc set as a PDF by aldvs in the `oreilly` theme, without a logo (`make docs`), and attached to every release. Its example (`docs/example`) is a program with tests; after a change of the page run `go generate ./docs/example`.
 13. **Sane Commits:** before every commit, run `go test ./...` (and `make lint`), unless the commit changes no code and no test input (documentation only). Check that everything is still sane.
 14. **Overnight Runs:** Any run that takes hours (soak and chaos runs, full lab rebuilds, release-run campaigns) is written up as a plan and run in an overnight, unattended session, never started in the middle of a working day: propose it, say how long it takes, and report the outcome in the morning.
 15. **Hourly Checks:** Any soak, campaign or other lengthy test (more than about an hour) is checked every hour while it runs (a scheduled check, not an occasional glance): is it still running, are failures or errors growing, is the lab healthy (hosts reachable, disk). On a real product failure, evaluate whether to stop, fix and restart on the fixed code; failures of the lab or tooling are fixed in the lab. Report each check in a line.
@@ -47,6 +48,7 @@
 * `internal/openapi` - Reads the OpenAPI file strictly, with the line of each error.
 * `page` - Public: makes the three files of the page. `page/static` holds the template, the script and the style sheet.
 * `pkg/metadata` - The build metadata injected at link time, or read from the module when `go tool` builds the program.
+* `docs` - The guide, the program that is its example, and the files that it shows.
 * `test/browser` - The page in a real browser; a module of its own.
 * `.specs/` - Specifications.
 * `packaging/` - The script that makes the signing key, and its public half.

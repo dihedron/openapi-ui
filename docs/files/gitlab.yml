@@ -1,0 +1,16 @@
+# in .gitlab-ci.yml
+api-page:
+  image: debian:13-slim
+  variables:
+    VERSION: 0.2.0
+    SHA256: bd8b1bedb1479d05f2f2cc98b8b341a75da12ec2337e1084de2777c62bc2fa8f
+  before_script:
+    - apt-get -qq update
+    - apt-get -qq install -y ca-certificates curl
+    - releases=https://github.com/dihedron/openapi-ui/releases/download
+    - file=openapi-ui_${VERSION}_Linux_x86_64.tar.gz
+    - curl -fsSL -o "/tmp/$file" "$releases/v$VERSION/$file"
+    - echo "$SHA256  /tmp/$file" | sha256sum --check
+    - tar -xzf "/tmp/$file" -C /usr/local/bin openapi-ui
+  script:
+    - openapi-ui page check --output public/api-ui openapi.yaml

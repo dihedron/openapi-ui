@@ -34,7 +34,12 @@ snapshot: lint go-snapshot ## build the archives for Linux, Windows and macOS in
 .PHONY: release
 release: lint ## build a release version (requires a valid tag and the signing key) and publish it
 	@test -n "$(GPG_FINGERPRINT)" || { echo "a release must be signed: set GPG_FINGERPRINT" >&2; exit 1; }
+	@DOCS_VERSION="$$(git describe --tags --exact-match)" docs/build.sh
 	@$(MAKE) --no-print-directory go-release
+
+.PHONY: docs
+docs: ## build the openapi-ui Guide as a PDF into build/docs
+	@docs/build.sh
 
 .PHONY: browser
 browser: ## try the page in a headless Chrome (test/browser, a module of its own: needs Chrome or Chromium)
@@ -46,7 +51,7 @@ golden: ## make the golden files of the tests again, after a change of the page
 
 .PHONY: clean
 clean: ## clean the binary directory
-	@rm -rf dist coverage.txt
+	@rm -rf dist build coverage.txt
 
 # FUZZTIME is how long make fuzz runs each fuzz target
 FUZZTIME ?= 30s
