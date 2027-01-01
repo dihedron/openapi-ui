@@ -17,7 +17,8 @@ coverage.txt
 go.work
 go.work.sum
 
-
-
 # what docs/build.sh makes and downloads
 build/
+
+# local VSCode settings
+.vscode/
